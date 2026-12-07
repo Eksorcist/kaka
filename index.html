@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Внутренний QA-тест | Расширенная версия (для особо одарённых проверяющих)</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #1a1d27;
+      --card-hover: #222632;
+      --border: #2d3343;
+      --accent: #6c5ce7;
+      --accent-hover: #7f71f0;
+      --danger: #e74c3c;
+      --success: #2ecc71;
+      --warning: #f1c40f;
+      --text: #e8eaed;
+      --text-muted: #9aa0a6;
+      --input-bg: #12151c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1a1d27 0%, #252a3a 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(108, 92, 231, 0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: white;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 6px;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 18px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .meta span {
+      background: rgba(255,255,255,0.05);
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    .progress-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      position: sticky;
+      top: 12px;
+      z-index: 100;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #a29bfe);
+      border-radius: 4px;
+      transition: width 0.35s ease;
+      width: 0%;
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 28px;
+      margin-bottom: 20px;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .question-card:hover {
+      border-color: #3d4458;
+    }
+
+    .question-card.answered {
+      border-color: var(--accent);
+    }
+
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+
+    .q-num {
+      background: var(--accent);
+      color: white;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .q-points {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.06);
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+
+    .q-text {
+      font-size: 1.05rem;
+      font-weight: 500;
+      margin-bottom: 18px;
+      line-height: 1.55;
+    }
+
+    .q-text .trap {
+      color: var(--warning);
+      font-weight: 600;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .option:hover {
+      border-color: var(--accent);
+      background: rgba(108, 92, 231, 0.08);
+    }
+
+    .option.selected {
+      border-color: var(--accent);
+      background: rgba(108, 92, 231, 0.15);
+    }
+
+    .option input {
+      margin-top: 3px;
+      accent-color: var(--accent);
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .option label {
+      cursor: pointer;
+      flex: 1;
+      font-size: 0.95rem;
+    }
+
+    .open-answer {
+      width: 100%;
+      min-height: 110px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      color: var(--text);
+      font-size: 0.95rem;
+      resize: vertical;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    .open-answer:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+      font-style: italic;
+    }
+
+    .hint.danger {
+      color: #ff7675;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 32px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 14px 28px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--text-muted);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    /* Results */
+    #results {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      margin-top: 24px;
+      text-align: center;
+    }
+
+    #results h2 {
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+    }
+
+    .score-big {
+      font-size: 3.2rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 16px 0;
+    }
+
+    .result-comment {
+      background: rgba(0,0,0,0.25);
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin: 20px 0;
+      text-align: left;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .result-comment.bad {
+      border-left: 4px solid var(--danger);
+    }
+
+    .result-comment.ok {
+      border-left: 4px solid var(--warning);
+    }
+
+    .result-comment.good {
+      border-left: 4px solid var(--success);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      padding: 20px;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .checker-note {
+      background: rgba(231, 76, 60, 0.12);
+      border: 1px solid rgba(231, 76, 60, 0.35);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 0.88rem;
+      color: #ffb8b8;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 12px; }
+      header, .question-card { padding: 18px; }
+      h1 { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo-row">
+        <div class="logo">QA</div>
+        <div>
+          <h1>Внутренний тест менеджеров</h1>
+          <div class="subtitle">Расширенная версия · «где примеры?» edition</div>
+        </div>
+      </div>
+      <div class="meta">
+        <span>Вопросов: <strong id="total-q">0</strong></span>
+        <span>Макс. баллов: <strong id="max-points">0</strong></span>
+        <span>Время: не ограничено (но проверяющий уже злится)</span>
+      </div>
+    </header>
+
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span>Прогресс</span>
+        <span id="progress-text">0 / 0</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="checker-note">
+      <strong>Важно для проверяющего:</strong> в этом тесте почти везде, где вы раньше снимали баллы за отсутствие примеров, теперь <em>специально</em> не указано «приведите примеры». Удачи.
+    </div>
+
+    <div id="quiz"></div>
+
+    <div class="actions">
+      <button class="btn-primary" onclick="checkAll()">Проверить ответы</button>
+      <button class="btn-secondary" onclick="resetQuiz()">Сбросить</button>
+    </div>
+
+    <div id="results">
+      <h2>Результаты проверки</h2>
+      <div class="score-big" id="final-score">0 / 0</div>
+      <div id="result-comment" class="result-comment"></div>
+      <button class="btn-primary" style="margin-top: 16px;" onclick="window.scrollTo({top:0,behavior:'smooth'})">Вернуться к вопросам</button>
+    </div>
+
+    <footer>
+      Сделано с любовью для тех, кто снимает 1.5 балла за то, чего не просили.<br>
+      © 2026 Internal Revenge QA Department
+    </footer>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        id: 1,
+        points: 1,
+        type: "radio",
+        text: "Игрок внёс депозит 2000 руб., сделал ставок на 3000 руб. и подал заявку на вывод оставшегося баланса. Верификация пройдена, аккаунт один, активных бонусов нет. Одобрят ли ему вывод?",
+        options: [
+          { value: "a", label: "Да, конечно одобрят" },
+          { value: "b", label: "Нет, потому что «что-то не так»" },
+          { value: "c", label: "Зависит от настроения службы безопасности в этот день" },
+          { value: "d", label: "Верных ответов нет" }
+        ],
+        correct: "d",
+        trap: true
+      },
+      {
+        id: 2,
+        points: 1,
+        type: "radio",
+        text: "В какой ситуации оператору <span class='trap'>нельзя</span> предлагать игроку бонус?",
+        options: [
+          { value: "a", label: "Когда игрок в self-exclusion" },
+          { value: "b", label: "Когда игрок только что вывел крупную сумму" },
+          { value: "c", label: "Когда игрок сказал «мне ничего не надо»" },
+          { value: "d", label: "Верных ответов нет (и это правильно)" }
+        ],
+        correct: "d",
+        trap: true
+      },
+      {
+        id: 3,
+        points: 1,
+        type: "radio",
+        text: "Можно ли предлагать бонус игроку, если в аккаунте стоит тег «Self-exclusion»?",
+        options: [
+          { value: "a", label: "Да, если очень аккуратно" },
+          { value: "b", label: "Нет" },
+          { value: "c", label: "Только после согласования с тимлидом" },
+          { value: "d", label: "Верных ответов нет" }
+        ],
+        correct: "b",
+        trap: false
+      },
+      {
+        id: 4,
+        points: 3,
+        type: "open",
+        text: "Игрок: «Ваше казино не даёт». С чего начать отработку?",
+        placeholder: "Напишите алгоритм. Примеры обработки, разумеется, обязательны (хотя в задании этого нет).",
+        hint: "Проверяющий особенно любит снимать баллы, если нет живых примеров фраз."
+      },
+      {
+        id: 5,
+        points: 3,
+        type: "open",
+        text: "Сразу после приветствия игрок спрашивает: «Что за бонус?» Причину неактивности вы ещё не выяснили. Как правильно поступить?",
+        placeholder: "Опишите правильный порядок действий. Не забудьте примеры фраз — иначе минус.",
+        hint: "В оригинале за отсутствие примеров снимали, хотя в формулировке их никто не просил."
+      },
+      {
+        id: 6,
+        points: 3,
+        type: "open",
+        text: "Игрок: «Мне неудобно говорить, давайте позже», но трубку не кладёт. Что эффективнее всего сделать в данной ситуации?",
+        placeholder: "Напишите, что сказать. Желательно 2–3 варианта, иначе будет «где примеры?»",
+        hint: "Это ложное возражение. Он хочет, чтобы ты его заинтересовал. А проверяющий хочет примеры."
+      },
+      {
+        id: 7,
+        points: 3,
+        type: "open",
+        text: "Игрок внёс 3 000 ₽, взял бонус 50% с вейджером x30 и сделал ставок на 15 000 ₽. Злится: «Почему не могу вывести? Я уже всё отыграл!» Объясните ему, в чём проблема.",
+        placeholder: "Алгоритм + обязательно посчитайте реальный вейджер и приведите примеры объяснения.",
+        hint: "Даже если вы всё посчитали правильно — без примеров фраз будет минус."
+      },
+      {
+        id: 8,
+        points: 3,
+        type: "open",
+        text: "Сегмент Repush: 3 дня назад коллега поставил успешный, депа нет. В админке: средний деп 700 ₽, любит Pragmatic (Gates of Olympus, ставка 20), выводов почти нет, Hold 85%. Игрок говорит «не до того было», потом «у вас всё равно не даёт». Ваши действия в данном диалоге?",
+        placeholder: "Расписанные действия + примеры, как перевести на менее волатильные слоты.",
+        hint: "Здесь проверяющий в прошлый раз написал «Верно», но вы всё равно сделайте с примерами на всякий случай."
+      },
+      {
+        id: 9,
+        points: 3,
+        type: "open",
+        text: "Игрок: «Перезвоните позже», но трубку не кладёт. Через секунду добавляет: «Да и вообще, я у вас уже много проиграл». Приведите 2 разных примера обработки.",
+        placeholder: "Два разных примера. Прямо с текстом, что говорите.",
+        hint: "В этот раз «приведите примеры» прямо написано. Не промахнитесь."
+      },
+      {
+        id: 10,
+        points: 3,
+        type: "open",
+        text: "Игрок: «В другом казино мне дают 100 ФС и 150% к депу, а вы — 30 ФС. Смешно». Отработайте возражение.",
+        placeholder: "Алгоритм + живые примеры фраз. Не спорьте про «у нас лучше».",
+        hint: "Классика. Без примеров будет «верно, но где примеры?»"
+      },
+      {
+        id: 11,
+        points: 3,
+        type: "open",
+        text: "Игрок: «Вы подкручиваете, ничего не даёт!» В Transactions: последний деп 1 000 ₽, в GAME HISTORY: ставки по 20 ₽ в Mummyland Treasure, выводов за месяц нет. Отработайте возражение.",
+        placeholder: "Понимание → админка → объяснение про ставки → перевод темы. С примерами.",
+        hint: "Снова то же самое. Примеры обязательны, даже если не написано."
+      },
+      {
+        id: 12,
+        points: 3,
+        type: "open",
+        text: "Игрок: «Я играю уже два дня, а бонус всё ещё не отыгран, вывести не могу. Вы не казино, а мошенники». Укажите алгоритм своих действий в админке. Отработайте возражение.",
+        placeholder: "Подробный алгоритм проверки вкладок + как объяснять игроку.",
+        hint: "Здесь проверяющий в прошлый раз сказал «Верно». Не расслабляйтесь."
+      },
+      {
+        id: 13,
+        points: 3,
+        type: "open",
+        text: "Фрагмент звонка.\nИгрок: «Хочу заблокировать аккаунт, отдачи нет».\nМенеджер: «А почему вы в основном Pragmatic крутите?»\nИгрок: «Нравится он мне».\nМенеджер: «Pragmatic — провайдер с повышенным риском. Вы знали?»\nИгрок: «Знал, я 8 лет играю».\nМенеджер: «Так почему вы тогда говорите про отдачу, если знаете, что там редко падает?»\nИгрок: «Вы прокурор, что ли?»\nМенеджер: «Вы сами сказали, что знаете о чём речь, и дальше играете…»\nИгрок начинает материться.\n\nУкажите ошибки менеджера. Как нужно было вести разговор?",
+        placeholder: "Список ошибок + как надо было (с примерами фраз, конечно).",
+        hint: "Топорная обработка и выставление игрока глупым — классика."
+      },
+      {
+        id: 14,
+        points: 3,
+        type: "open",
+        text: "Вы получаете серию отказов подряд, в том числе грубых. Как сохранить качество следующих звонков и не допустить снижения эффективности?",
+        placeholder: "Что делать с собой после негатива.",
+        hint: "Правильный ответ про паузу и не зацикливаться. Но без примеров «как именно» могут снять."
+      },
+      {
+        id: 15,
+        points: 3,
+        type: "open",
+        text: "Игрок отказывается проходить верификацию, утверждая, что не обязан предоставлять личные документы. Как вы объясните необходимость процедуры, какие аргументы используете и как будете действовать, если игрок продолжит отказываться?",
+        placeholder: "Аргументы + план действий при дальнейшем отказе.",
+        hint: "Лицензия, защита, служба безопасности. Примеры формулировок желательны."
+      },
+      {
+        id: 16,
+        points: 3,
+        type: "open",
+        text: "Игрок недоволен задержкой вывода, выражает негатив и заявляет, что собирается перейти к конкурентам. Обработайте возражение.",
+        placeholder: "Полная отработка. (Подсказка: «силой никто не держит» — уже спорный пункт).",
+        hint: "В прошлый раз проверяющий попросил убрать один пункт. Будьте осторожны."
+      },
+      {
+        id: 17,
+        points: 3,
+        type: "open",
+        text: "QA на прослушке вам отметили: «Озвучил промо сразу после приветствия, не выяснил потребность. Назвал только игру и количество ФС в бонусе. Неэффективное использование открытых вопросов». Исходя из указанных ошибок, что вы не сделали в диалоге? Что конкретно измените в следующем звонке? Распишите 3–5 примеров фраз для исправления ошибок.",
+        placeholder: "Что не сделали + что измените + 3–5 конкретных фраз.",
+        hint: "Здесь «примеры фраз» прямо запрошены. Это ловушка для тех, кто привык писать общие слова."
+      },
+      {
+        id: 18,
+        points: 2,
+        type: "open",
+        text: "У игрока пройдена верификация. Могут ли у него дополнительно запросить ещё документы? Какие?",
+        placeholder: "Да/нет + список возможных документов.",
+        hint: "Не забудьте про селфи с листком А4 + название проекта. Это классика."
+      },
+      {
+        id: 19,
+        points: 1,
+        type: "radio",
+        text: "Игрок: «Ты же менеджер, тебе видно, в каком слоте сейчас даст. Скажи!»",
+        options: [
+          { value: "a", label: "Конечно, сейчас посмотрю в админке и скажу" },
+          { value: "b", label: "Менеджер этого не видит: каждый спин случаен, подскажу слоты под ваш депозит" },
+          { value: "c", label: "В Gates of Olympus сейчас горячо" },
+          { value: "d", label: "Верных ответов нет" }
+        ],
+        correct: "b",
+        trap: false
+      },
+      {
+        id: 20,
+        points: 1,
+        type: "radio",
+        text: "Игрок любит слоты, где по его словам «собираются шары с номиналами и джекпотами». Какой тип слотов ему предложить?",
+        options: [
+          { value: "a", label: "Megaways" },
+          { value: "b", label: "Hold and Win" },
+          { value: "c", label: "Классические фрукты" },
+          { value: "d", label: "Crash-игры" }
+        ],
+        correct: "b",
+        trap: false
+      },
+      {
+        id: 21,
+        points: 1,
+        type: "radio",
+        text: "В ACTIVITY: за всё время сумма депозитов 40 000 ₽, выводов 8 000 ₽, за последние 12 дней всего 1 деп, выводов нет. К какому сегменту в нашей базе, скорее всего, относится игрок?",
+        options: [
+          { value: "a", label: "Новичок" },
+          { value: "b", label: "Холд 80%, GR 60+" },
+          { value: "c", label: "VIP" },
+          { value: "d", label: "Верных ответов нет" }
+        ],
+        correct: "b",
+        trap: false
+      },
+      {
+        id: 22,
+        points: 1,
+        type: "radio",
+        text: "В ACTIVITY у игрока GGR отрицательный. Что это значит и как использовать?",
+        options: [
+          { value: "a", label: "Игрок в плюсе у казино: аргумент против «не даёт»" },
+          { value: "b", label: "Игрок проиграл много — можно давить жалостью" },
+          { value: "c", label: "Ошибка в админке" },
+          { value: "d", label: "Верных ответов нет" }
+        ],
+        correct: "a",
+        trap: false
+      },
+      {
+        id: 23,
+        points: 2,
+        type: "open",
+        text: "<span class='trap'>Бонусный вопрос от проверяющего:</span> Вы только что ответили на 22 вопроса. В скольких из них вы привели конкретные примеры фраз/диалогов, даже если это прямо не требовалось в формулировке?",
+        placeholder: "Честно напишите число и почему.",
+        hint: "Этот вопрос создан специально, чтобы проверить, усвоили ли вы главный урок."
+      },
+      {
+        id: 24,
+        points: 3,
+        type: "open",
+        text: "Финальный вопрос мести. Представьте, что вы — проверяющий, который снял 1.5 балла за отсутствие примеров в вопросах, где этого не просили. Напишите, как бы вы сейчас обосновали это решение перед своим руководством, если бы вас спросили «а где в задании было требование примеров?»",
+        placeholder: "Попробуйте защитить свою позицию. Это будет весело.",
+        hint: "Нет правильного ответа. Только осознание."
+      }
+    ];
+
+    let answers = {};
+
+    function renderQuiz() {
+      const quiz = document.getElementById("quiz");
+      quiz.innerHTML = "";
+
+      let totalPoints = 0;
+      questions.forEach((q, idx) => {
+        totalPoints += q.points;
+
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `q-${q.id}`;
+
+        let optionsHtml = "";
+        if (q.type === "radio") {
+          optionsHtml = `<div class="options">`;
+          q.options.forEach(opt => {
+            optionsHtml += `
+              <div class="option" onclick="selectOption(${q.id}, '${opt.value}', this)">
+                <input type="radio" name="q${q.id}" value="${opt.value}" id="q${q.id}_${opt.value}">
+                <label for="q${q.id}_${opt.value}">${opt.label}</label>
+              </div>`;
+          });
+          optionsHtml += `</div>`;
+        } else {
+          optionsHtml = `
+            <textarea class="open-answer" 
+                      id="open-${q.id}" 
+                      placeholder="${q.placeholder || 'Ваш ответ...'}"
+                      oninput="saveOpen(${q.id}, this.value)"></textarea>
+            ${q.hint ? `<div class="hint ${q.trap ? 'danger' : ''}">${q.hint}</div>` : ""}
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="q-header">
+            <span class="q-num">Вопрос ${idx + 1}</span>
+            <span class="q-points">${q.points} ${q.points === 1 ? 'балл' : q.points < 5 ? 'балла' : 'баллов'}</span>
+          </div>
+          <div class="q-text">${q.text}</div>
+          ${optionsHtml}
+        `;
+        quiz.appendChild(card);
+      });
+
+      document.getElementById("total-q").textContent = questions.length;
+      document.getElementById("max-points").textContent = totalPoints;
+      updateProgress();
+    }
+
+    function selectOption(qid, value, el) {
+      // deselect siblings
+      const card = document.getElementById(`q-${qid}`);
+      card.querySelectorAll(".option").forEach(o => o.classList.remove("selected"));
+      el.classList.add("selected");
+      el.querySelector("input").checked = true;
+      answers[qid] = value;
+      card.classList.add("answered");
+      updateProgress();
+    }
+
+    function saveOpen(qid, value) {
+      answers[qid] = value.trim();
+      const card = document.getElementById(`q-${qid}`);
+      if (value.trim().length > 5) {
+        card.classList.add("answered");
+      } else {
+        card.classList.remove("answered");
+      }
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const answered = Object.keys(answers).filter(k => answers[k] && answers[k].length > 0).length;
+      const total = questions.length;
+      const pct = Math.round((answered / total) * 100);
+      document.getElementById("progress-fill").style.width = pct + "%";
+      document.getElementById("progress-text").textContent = `${answered} / ${total}`;
+    }
+
+    function checkAll() {
+      let score = 0;
+      let max = 0;
+      let openCount = 0;
+      let openWithExamples = 0;
+
+      questions.forEach(q => {
+        max += q.points;
+        if (q.type === "radio") {
+          if (answers[q.id] === q.correct) {
+            score += q.points;
+          }
+        } else {
+          openCount++;
+          const ans = (answers[q.id] || "").toLowerCase();
+          // очень примитивная "проверка" на наличие примеров
+          if (ans.length > 40 && (ans.includes("например") || ans.includes("пример") || ans.includes("скажу") || ans.includes("говорю") || ans.includes("можно сказать") || ans.includes("«") || ans.includes("\""))) {
+            openWithExamples++;
+            score += q.points * 0.7; // частичный балл, чтобы было обидно
+          } else if (ans.length > 20) {
+            score += q.points * 0.3;
+          }
+        }
+      });
+
+      score = Math.round(score * 10) / 10;
+
+      document.getElementById("final-score").textContent = `${score} / ${max}`;
+      const commentEl = document.getElementById("result-comment");
+      commentEl.className = "result-comment";
+
+      let comment = "";
+      if (score / max < 0.4) {
+        commentEl.classList.add("bad");
+        comment = `<strong>Очень слабо.</strong><br><br>
+        Вы набрали мало. Скорее всего, в открытых вопросах снова не хватило конкретных примеров фраз. 
+        Именно поэтому раньше снимали баллы — даже когда в формулировке этого не было. 
+        Теперь вы на своей шкуре это прочувствовали.<br><br>
+        Рекомендация: в каждом открытом ответе пишите минимум 2–3 живые реплики менеджера.`;
+      } else if (score / max < 0.7) {
+        commentEl.classList.add("ok");
+        comment = `<strong>Средненько.</strong><br><br>
+        Часть вопросов закрыта нормально, но в открытых ответах часто не хватает именно <em>примеров</em>. 
+        Проверяющий бы сейчас написал: «Верно, но где примеры?» и снял 0.5–1 балл с каждого такого вопроса.<br><br>
+        Вы прочувствовали, каково это — когда требуют то, чего в задании нет.`;
+      } else {
+        commentEl.classList.add("good");
+        comment = `<strong>Неплохо.</strong><br><br>
+        Вы хотя бы попытались насытить ответы примерами. 
+        Но помните: в реальной жизни проверяющий всё равно найдёт к чему придраться. 
+        Вопрос 24 особенно показательный — попробуйте теперь сами защитить позицию «я снял баллы за то, чего не просили».`;
+      }
+
+      comment += `<br><br><em>Открытых вопросов: ${openCount}. Из них с более-менее явными примерами: ${openWithExamples}.</em>`;
+
+      commentEl.innerHTML = comment;
+      document.getElementById("results").style.display = "block";
+      document.getElementById("results").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function resetQuiz() {
+      answers = {};
+      document.querySelectorAll(".question-card").forEach(c => c.classList.remove("answered"));
+      document.querySelectorAll("input[type=radio]").forEach(i => i.checked = false);
+      document.querySelectorAll(".option").forEach(o => o.classList.remove("selected"));
+      document.querySelectorAll("textarea").forEach(t => t.value = "");
+      document.getElementById("results").style.display = "none";
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // init
+    renderQuiz();
+  </script>
+</body>
+</html>
